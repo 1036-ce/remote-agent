@@ -352,6 +352,10 @@ target/release/bundle/appimage/Remote Agent_0.1.0_amd64.AppImage
 Release 二进制已做启动烟测：固定端口 HTTP MCP 正常启动且无 Token 返回 401。
 `SHA256SUMS` 由打包后的构建流程生成，不提交到仓库。
 
+推送 `v*` Tag 会触发同一个 CI 工作流：`checks` job 构建并上传 Linux 产物，
+`release` job 下载产物、将文件名规范化为 GitHub Release 兼容格式、生成 flat
+`SHA256SUMS`，然后创建或更新对应 GitHub Release。
+
 ### 10.4 发布边界
 
 - 不提供 GUI SFTP 文件浏览器。

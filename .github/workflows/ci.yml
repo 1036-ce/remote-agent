@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
 
 permissions:
@@ -80,11 +81,15 @@ jobs:
         run: cargo test --workspace --all-features
 
       - name: Build Linux bundles
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: >-
+          github.event_name == 'push' &&
+          (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         run: ./release_linux.sh
 
       - name: Upload Linux bundles
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: >-
+          github.event_name == 'push' &&
+          (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         uses: actions/upload-artifact@v4
         with:
           name: remote-agent-linux-x86_64
@@ -93,3 +98,55 @@ jobs:
             target/release/bundle/appimage/*.AppImage
             target/release/bundle/SHA256SUMS
           if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: checks
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download Linux bundles
+        uses: actions/download-artifact@v4
+        with:
+          name: remote-agent-linux-x86_64
+          path: release-artifact
+
+      - name: Prepare release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          shopt -s nullglob
+          for file in release-artifact/deb/*.deb release-artifact/appimage/*.AppImage; do
+            name="$(basename "$file" | tr ' ' '.')"
+            cp "$file" "release-assets/$name"
+          done
+          (
+            cd release-assets
+            sha256sum *.deb *.AppImage > SHA256SUMS
+          )
+          ls -lh release-assets
+
+      - name: Create or update GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          repo="$GITHUB_REPOSITORY"
+          assets=(release-assets/*.deb release-assets/*.AppImage release-assets/SHA256SUMS)
+          if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+            gh release upload "$tag" "${assets[@]}" --repo "$repo" --clobber
+          else
+            gh release create "$tag" \
+              --repo "$repo" \
+              --title "Remote Agent $tag" \
+              --generate-notes \
+              --latest \
+              "${assets[@]}"
+          fi

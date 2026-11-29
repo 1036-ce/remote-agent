@@ -124,6 +124,19 @@ chmod +x "./target/release/bundle/appimage/Remote Agent_0.1.0_amd64.AppImage"
 
 发布产物与校验文件位于被 Git 忽略的 `target/` 下，不提交到仓库。
 
+### 自动发布 GitHub Release
+
+推送 `v*` Tag 会触发 CI 构建 Linux 产物，并由 `release` job 自动创建或更新
+GitHub Release：
+
+```bash
+git tag -a v0.2.0 -m "Remote Agent v0.2.0"
+git push origin v0.2.0
+```
+
+CI 会上传 `.deb`、`.AppImage` 和与 Release 文件名一致的 `SHA256SUMS`。GitHub
+会将文件名中的空格规范化为点号，例如 `Remote.Agent_0.2.0_amd64.deb`。
+
 ## 文档
 
 - [架构设计](docs/architecture.md)

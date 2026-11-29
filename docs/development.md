@@ -355,6 +355,17 @@ chmod +x "./target/release/bundle/appimage/Remote Agent_0.1.0_amd64.AppImage"
 Ubuntu 24.04 若 AppImage 因 FUSE 无法运行，可安装 `libfuse2t64`，或使用
 `--appimage-extract-and-run`。当前发布范围仅为 Linux x86_64。
 
+自动发布只需推送 `v*` Tag：
+
+```bash
+git tag -a v0.2.0 -m "Remote Agent v0.2.0"
+git push origin v0.2.0
+```
+
+CI 会构建产物，并在 `release` job 中创建或更新 GitHub Release。Release 资源名
+中的空格会被 GitHub 规范化为点号；流水线会同步生成可直接校验的 flat
+`SHA256SUMS`。
+
 ## 4. Workspace 约定
 
 - 所有内部 Crate 位于 `crates/`，二进制位于 `bins/`，桌面应用位于
@@ -387,18 +398,19 @@ permission ──> remote-common
 
 ## 6. CI
 
-`.github/workflows/ci.yml` 在 push 到 `main` 和 Pull Request 时执行：
+`.github/workflows/ci.yml` 在 push 到 `main`、推送 `v*` Tag 和 Pull Request 时执行：
 
 1. 安装 Tauri Linux 系统依赖与 OpenSSH；
 2. `npm ci` + 前端构建；
 3. `cargo fmt --all -- --check`；
 4. `cargo clippy --workspace --all-targets --all-features -- -D warnings`；
 5. `cargo test --workspace --all-features`（包含 SSH 本地集成测试）；
-6. 仅 push 到 `main` 时执行 `./release_linux.sh`，上传 deb、AppImage 与
-   SHA256SUMS 构建产物。
+6. push 到 `main` 或推送 `v*` Tag 时执行 `./release_linux.sh`，上传 deb、
+   AppImage 与 SHA256SUMS 构建产物；
+7. 仅 `v*` Tag 触发 `release` job，下载构建产物，规范化资源文件名并创建或更新
+   GitHub Release。
 
-当前仓库尚未配置 Git remote，因此 GitHub Actions 还没有在远端实际运行；以上
-本地等价命令均已通过，Linux 发布包已在本地生成并完成 release 启动烟测。
+当前远端 CI 已运行通过；`v0.1.0` 对应的 Linux 发布包已上传到 GitHub Releases。
 
 ## 7. 当前环境验证状态
 
@@ -426,11 +438,11 @@ permission ──> remote-common
 | VPS MCP 回归 | ✅ 多 Host 并发、取消、输出限制、SFTP、错误路径 |
 | 异常退出恢复 | ✅ 启动时将遗留 Pending/Running 任务标记为 Failed |
 | Release 二进制烟测 | ✅ 固定端口 HTTP MCP 启动，无 Token 返回 401 |
-| Linux 发布包 | ✅ `.deb` 6.33 MiB、`.AppImage` 83.15 MiB、SHA256SUMS |
+| Linux 发布包 | ✅ `.deb` 6.36 MiB、`.AppImage` 81.0 MiB、SHA256SUMS |
 | `npm ci` + `npm run build` | ✅ |
 | `./run.sh` 启动 | ✅ M4/M5 页面正常渲染，Host/Task/Approval/Agent/Terminal 页面可用 |
 | 端口 1420 | ✅ 空闲；仅 `--dev` 模式使用 |
-| GitHub Actions | ⚠️ 工作流已就绪，尚未实际运行 |
+| GitHub Actions | ✅ CI 已通过；`v0.1.0` Release 已发布 |
 
 ## 8. 常见问题
 
