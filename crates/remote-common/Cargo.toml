@@ -1,0 +1,15 @@
+[package]
+name = "remote-common"
+description = "Shared identifiers and error types for Remote Agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

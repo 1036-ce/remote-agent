@@ -1,0 +1,21 @@
+[package]
+name = "ssh-core"
+description = "SSH connections, channels, SFTP, and PTY primitives"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+remote-common.workspace = true
+russh.workspace = true
+russh-sftp.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile = "3.0"

@@ -1,0 +1,29 @@
+[package]
+name = "mcp-adapter"
+description = "MCP server implementation over stdio and local HTTP"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+async-trait.workspace = true
+axum.workspace = true
+base64.workspace = true
+remote-common.workspace = true
+remote-core.workspace = true
+rmcp.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+remote-tools.workspace = true
+ssh-core.workspace = true
+storage.workspace = true
+task-manager.workspace = true

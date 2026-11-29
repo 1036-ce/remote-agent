@@ -1,0 +1,24 @@
+[package]
+name = "remote-mcp"
+description = "Standalone MCP server entry point"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+mcp-adapter.workspace = true
+permission.workspace = true
+remote-core.workspace = true
+storage.workspace = true
+task-manager.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile = "3.0"

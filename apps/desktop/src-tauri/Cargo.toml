@@ -1,0 +1,40 @@
+[package]
+name = "remote-agent-desktop"
+description = "Tauri desktop application for Remote Agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+# The `_lib` suffix avoids a name conflict with the binary on Windows.
+name = "remote_agent_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+async-trait.workspace = true
+mcp-adapter.workspace = true
+remote-common.workspace = true
+remote-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ssh-core.workspace = true
+storage.workspace = true
+task-manager.workspace = true
+tauri = { version = "2.13.0", features = [] }
+tauri-plugin-dialog = { version = "2.8.4", default-features = false, features = [
+    "xdg-portal",
+] }
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile = "3.0"

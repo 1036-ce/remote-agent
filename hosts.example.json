@@ -1,0 +1,22 @@
+{
+  "hosts": [
+    {
+      "id": "vps-01",
+      "name": "Example VPS",
+      "hostname": "203.0.113.10",
+      "port": 22,
+      "username": "deploy",
+      "auth": {
+        "type": "private_key",
+        "path": "~/.ssh/id_ed25519"
+      },
+      "host_key": {
+        "type": "known_hosts",
+        "path": "~/.ssh/known_hosts"
+      },
+      "connect_timeout_secs": 15,
+      "keepalive_secs": 30,
+      "keepalive_max": 3
+    }
+  ]
+}

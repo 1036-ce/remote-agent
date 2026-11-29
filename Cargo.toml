@@ -1,0 +1,72 @@
+[workspace]
+resolver = "3"
+members = [
+    "apps/desktop/src-tauri",
+    "bins/remote-mcp",
+    "crates/*",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+license = "MIT"
+
+[workspace.dependencies]
+# Internal crate paths are added here as a member starts consuming them.
+mcp-adapter = { path = "crates/mcp-adapter" }
+permission = { path = "crates/permission" }
+remote-common = { path = "crates/remote-common" }
+remote-core = { path = "crates/remote-core" }
+remote-tools = { path = "crates/remote-tools" }
+ssh-core = { path = "crates/ssh-core" }
+storage = { path = "crates/storage" }
+task-manager = { path = "crates/task-manager" }
+
+# Shared third-party dependencies
+anyhow = "1.0"
+async-trait = "0.1"
+base64 = "0.22"
+clap = { version = "4", features = ["derive", "env"] }
+sqlx = { version = "0.8.6", default-features = false, features = [
+    "runtime-tokio",
+    "sqlite",
+    "tls-none",
+] }
+uuid = { version = "1", features = ["v4"] }
+russh = { version = "0.65.4", default-features = false, features = [
+    "flate2",
+    "ring",
+    "rsa",
+] }
+russh-sftp = "4.0.0"
+rmcp = { version = "3.12.0", default-features = false, features = [
+    "server",
+    "transport-io",
+    "transport-streamable-http-server",
+] }
+axum = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+tokio = { version = "1.0", features = [
+    "fs",
+    "macros",
+    "rt-multi-thread",
+    "sync",
+    "time",
+    "io-util",
+    "net",
+    "process",
+    "signal",
+] }
+tokio-util = { version = "0.7", features = ["rt"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

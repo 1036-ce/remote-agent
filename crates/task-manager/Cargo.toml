@@ -1,0 +1,23 @@
+[package]
+name = "task-manager"
+description = "Task lifecycle, output streaming, cancellation, and timeouts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+async-trait.workspace = true
+remote-common.workspace = true
+serde.workspace = true
+ssh-core.workspace = true
+storage.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile = "3.0"
