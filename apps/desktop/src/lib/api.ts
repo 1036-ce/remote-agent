@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import type {
   AgentRun,
+  AgentProvider,
+  ExecutionMode,
   AppInfo,
   ApprovalRecord,
   HostEntry,
@@ -43,8 +45,8 @@ export const api = {
   testHost: (id: string) => call<HostInfo>("test_host", { id }),
   disconnectHost: (id: string) => call<HostInfo>("disconnect_host", { id }),
 
-  submitAgentPrompt: (prompt: string) =>
-    call<AgentRun>("submit_agent_prompt", { prompt }),
+  submitAgentPrompt: (prompt: string, provider: AgentProvider = "claude", executionMode: ExecutionMode = "remote_only", workingDirectory?: string) =>
+    call<AgentRun>("submit_agent_prompt", { prompt, provider, executionMode, workingDirectory }),
   listAgentRuns: () => call<AgentRun[]>("list_agent_runs"),
   getAgentRun: (runId: string) =>
     call<AgentRun | null>("get_agent_run", { runId }),

@@ -37,7 +37,7 @@ pub struct CoreState {
     pub hosts: HostConfigState,
     /// HTTP MCP endpoint, token, and restart state.
     pub mcp: Mutex<McpRuntime>,
-    /// Claude Code prompt runs started from the Tasks page.
+    /// Agent prompt runs started from the Tasks page.
     pub agents: AgentRunManager,
     /// Interactive PTY sessions.
     pub terminals: TerminalManager,

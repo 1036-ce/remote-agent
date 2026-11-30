@@ -2,8 +2,8 @@
 # Remote Agent desktop launcher.
 #
 # Usage:
-#   ./run.sh           Build if needed, then launch the app.
-#   ./run.sh --build   Force a fresh debug build, then launch.
+#   ./run.sh           Build the latest sources, then launch the app.
+#   ./run.sh --build   Explicit alias for the default build-and-launch mode.
 #   ./run.sh --dev     Run in Tauri development mode with hot reload.
 #   ./run.sh --help    Show this help.
 set -euo pipefail
@@ -17,8 +17,8 @@ usage() {
   cat <<'EOF'
 Usage: ./run.sh [--build|--dev]
 
-  (no option)  Build the app if the debug binary is missing, then launch it.
-  --build      Force a debug build, then launch it.
+  (no option)  Build the latest sources, then launch (Cargo builds incrementally).
+  --build      Explicitly build and launch (same as the default).
   --dev        Launch through `npm run tauri dev` with hot reload.
   --help       Show this help.
 EOF
@@ -72,10 +72,10 @@ if [[ "$MODE" == "dev" ]]; then
   exec npm run tauri dev
 fi
 
-if [[ "$MODE" == "build" || ! -x "$BIN" ]]; then
-  echo "Building Remote Agent (debug)..."
-  (cd "$DESKTOP_DIR" && npm run tauri build -- --debug --no-bundle)
-fi
+# Always refresh frontend assets before Cargo checks its embedded resources.
+# An existing executable alone does not mean it matches the current sources.
+echo "Building Remote Agent from current sources (debug, incremental)..."
+(cd "$DESKTOP_DIR" && npm run tauri build -- --debug --no-bundle)
 
 if [[ ! -x "$BIN" ]]; then
   echo "Build succeeded but the binary was not found: $BIN" >&2

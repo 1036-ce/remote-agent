@@ -4,6 +4,7 @@ import { api } from "../lib/api";
 import { AgentRunBadge } from "../components/StatusBadge";
 import { TaskComposer } from "../components/TaskComposer";
 import type { AgentRun, HostInfo } from "../types";
+import { agentLabel } from "../types";
 
 type Props = {
   hostInfos: HostInfo[];
@@ -120,10 +121,10 @@ export function TasksPage({ hostInfos }: Props) {
     <section className="page tasks-page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Claude Code · Remote MCP</p>
+          <p className="eyebrow">Claude Code / Codex · Remote MCP</p>
           <h1>Agent 任务</h1>
           <p className="page-subtitle">
-            提交给 Claude 的 prompt；Claude 自行选择 MCP 工具，右侧显示 Claude
+            选择仅 SSH 或本机工作区模式并提交 prompt；右侧显示 Agent
             的输出，而不是底层工具返回值。
           </p>
         </div>
@@ -153,7 +154,7 @@ export function TasksPage({ hostInfos }: Props) {
           {runs.length === 0 && !loading ? (
             <div className="task-list-empty">
               <p className="muted empty-line">
-                还没有 Agent 任务。新建一个 prompt，Claude 会调用 remote_agent MCP
+                还没有 Agent 任务。新建一个 prompt，Agent 会调用 remote_agent MCP
                 完成它。
               </p>
               <button className="button primary" onClick={() => setComposerOpen(true)}>
@@ -170,7 +171,7 @@ export function TasksPage({ hostInfos }: Props) {
                 >
                   <div className="task-row-main">
                     <div className="task-row-top">
-                      <span className="task-host">Claude Code · {run.id.slice(0, 8)}</span>
+                      <span className="task-host">{agentLabel(run.provider)} · {run.id.slice(0, 8)}</span>
                       <AgentRunBadge status={run.status} />
                     </div>
                     <code className="task-command">{promptPreview(run.prompt)}</code>
@@ -188,7 +189,7 @@ export function TasksPage({ hostInfos }: Props) {
               <div className="empty-mark">✦</div>
               <h2>选择一个 Agent 任务</h2>
               <p className="muted">
-                右侧会实时显示 Claude 的文本输出；工具调用和审批在 Agent 与审批页面查看。
+                右侧会实时显示 Agent 的文本输出；工具调用和审批在 Agent 与审批页面查看。
               </p>
             </div>
           ) : (
@@ -196,9 +197,13 @@ export function TasksPage({ hostInfos }: Props) {
               <header className="task-detail-head">
                 <div className="agent-detail-title">
                   <div className="detail-kicker">
-                    Claude Code · {selected.id.slice(0, 8)}
+                    {agentLabel(selected.provider)} · {selected.id.slice(0, 8)}
                   </div>
                   <div className="agent-prompt">{selected.prompt}</div>
+                  <p className="muted small">
+                    {selected.executionMode === "native_full_access" ? "本机完全访问 + SSH · 无沙箱 · 已授权" : selected.executionMode === "native_workspace" ? "本机工作区 + SSH · 已授权本机工具" : "仅 SSH"}
+                    <br />工作目录：{selected.workingDirectory}
+                  </p>
                 </div>
                 <div className="detail-actions">
                   <AgentRunBadge status={selected.status} />
@@ -237,19 +242,20 @@ export function TasksPage({ hostInfos }: Props) {
               ) : null}
 
               <div className="terminal-block agent-output">
-                <span className="terminal-label">Claude 输出</span>
+                <span className="terminal-label">{agentLabel(selected.provider)} 输出</span>
                 {selected.output ? (
                   <pre ref={outputRef}>{selected.output}</pre>
                 ) : (
                   <p className="agent-output-empty">
                     {selected.status === "running"
-                      ? "Claude 正在推理或等待 MCP 工具/审批…"
-                      : "(Claude 没有返回文本输出)"}
+                      ? "Agent 正在推理或等待 MCP 工具/审批…"
+                      : "(Agent 没有返回文本输出)"}
                   </p>
                 )}
               </div>
 
               <p className="agent-tool-note">
+                {selected.executionMode !== "remote_only" ? "本机原生工具不经过应用审批，也不出现在 MCP 时间线中。" : ""}
                 MCP 工具调用结果不会直接显示在这里；如需审阅调用过程，请查看
                 <strong> Agent </strong>页面的工具时间线和<strong>审批</strong>页面。
               </p>

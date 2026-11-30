@@ -49,7 +49,7 @@ const NAV_ITEMS: NavItem[] = [
   {
     id: "tasks",
     label: "任务",
-    hint: "Claude Prompt Runs",
+    hint: "Agent Prompt Runs",
     icon: (
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M9 6h11M9 12h11M9 18h11" />
@@ -345,7 +345,7 @@ function App() {
           <div className="brand-mark">RA</div>
           <div>
             <div className="brand-name">Remote Agent</div>
-            <div className="brand-version">v{appInfo?.version ?? "0.1.0"}</div>
+            <div className="brand-version">v{appInfo?.version ?? "0.2.0"}</div>
           </div>
         </div>
 

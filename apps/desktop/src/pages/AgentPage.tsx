@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { AgentToolCall, McpStatus, PendingApproval } from "../types";
+import { agentLabel, type AgentProvider } from "../types";
 
 type Props = {
   mcpStatus: McpStatus | null;
@@ -44,12 +45,15 @@ export function AgentPage({
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [showToken, setShowToken] = useState(false);
+  const [provider, setProvider] = useState<AgentProvider>("claude");
 
   const endpoint = mcpStatus?.endpoint ?? null;
   const token = mcpStatus?.token ?? null;
   const config =
     endpoint && token
-      ? JSON.stringify(
+      ? provider === "codex"
+        ? `[mcp_servers.remote_agent]\nurl = ${JSON.stringify(endpoint)}\nhttp_headers = { Authorization = ${JSON.stringify(`Bearer ${token}`)} }\ntool_timeout_sec = 600\n`
+        : JSON.stringify(
           {
             mcpServers: {
               remote_agent: {
@@ -172,12 +176,19 @@ export function AgentPage({
           </dl>
 
           <div className="row-actions">
+            <select aria-label="MCP 配置格式" value={provider} onChange={(event) => {
+              setProvider(event.target.value as AgentProvider);
+              setCopied(false);
+            }}>
+              <option value="claude">Claude Code (JSON)</option>
+              <option value="codex">Codex (TOML)</option>
+            </select>
             <button
               className="button primary"
               disabled={!config}
               onClick={() => void copyConfig()}
             >
-              {copied ? "已复制" : "复制 Claude Code 配置"}
+              {copied ? "已复制" : `复制 ${agentLabel(provider)} 配置`}
             </button>
             <button
               className="button"
@@ -201,9 +212,9 @@ export function AgentPage({
           </div>
 
           <p className="muted small mcp-note">
-            第一版不实现自有 Agent Runtime：任务页启动本地 Claude Code CLI，外部 Agent
-            使用下方 HTTP MCP 配置。两条路径的工具调用都会出现在本页；任务页只展示
-            Claude 文本输出。
+            任务页启动本地 Claude Code 或 Codex CLI，外部 Agent 使用复制的 HTTP MCP 配置。
+            {provider === "codex" ? "将 TOML 配置合并到 ~/.codex/config.toml；已有同名配置请替换，避免重复。" : "将 JSON 配置添加到 Claude Code MCP 设置。"}
+            轮换 Token 后需重新复制外部配置。两条路径的工具调用都会出现在本页。
           </p>
         </section>
 
@@ -217,7 +228,7 @@ export function AgentPage({
             <div className="agent-empty">
               <div className="empty-mark">MCP</div>
               <p className="muted">
-                等待 Agent 调用工具。可在任务页新建 prompt，或让外部 Claude Code 使用上方 MCP 配置。
+                等待 Agent 调用工具。可在任务页新建 prompt，或让外部 Claude Code / Codex 使用上方 MCP 配置。
               </p>
             </div>
           ) : (

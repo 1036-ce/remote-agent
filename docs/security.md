@@ -169,6 +169,31 @@ M5 已完成 Linux MVP 发布；以下未勾选项按当前决策暂缓，不影
 
 ## 5. Agent 执行边界（方案 C：策略约束）
 
+任务默认使用“仅 SSH”模式。显式选择“本机工作区 + SSH”并提交时，用户为该任务
+一次性授权原生本机工具：Claude 开放 Read/Glob/Grep/Edit/Write/Bash，Codex 开放
+shell、编辑和图片读取，使用 workspace-write 沙箱。此模式下的本机操作不经过
+Remote Core 审批，也不进入 MCP 时间线；远程 MCP 审批仍独立生效。Claude 的工作
+目录不是文件访问边界，Bash 可访问当前用户有权限的其他位置。Codex 沙箱不允许
+的操作直接失败，不请求绕过沙箱。Linux 任务使用独立进程组，停止时结束整个组。
+
+以下关闭原生工具及只读沙箱的描述适用于默认“仅 SSH”模式。
+
+Codex 的“本机完全访问 + SSH”是用户每次提交时显式选择的独立模式：
+`--sandbox danger-full-access` 配合 `approval_policy="never"`，以当前用户权限执行。
+本机文件和网络访问不受工作目录限制，不经过本应用审批；remote_agent MCP 仍由
+Remote Core 审批。此模式不修改系统 AppArmor，也不因其他模式沙箱失败而自动启用。
+
+Codex 桌面任务使用 `exec --ephemeral`、只读沙箱和 `approval_policy="never"`，
+关闭 shell、view_image、apps、plugins、hooks、浏览器及多 Agent 功能，只配置
+remote_agent MCP 的 10 个工具。Codex CLI 可能仍暴露模型内置的辅助工具（如计划、
+补丁）；本地文件修改由只读沙箱拒绝，不能将工具开关视为 OS 级隔离保证。
+不使用绕过沙箱或持久化 trust 参数。
+Codex 对 `remote_agent` 服务使用 `default_tools_approval_mode="approve"`，将工具
+调用交给 Remote Core；它不批准 Core 中的请求，Confirm 模式仍需在应用审批页允许。
+用户配置仅提取模型和服务商字段，登录仍使用现有 CODEX_HOME；不继承用户 MCP、
+hooks、插件和项目指令。HTTP Token 仅通过子进程环境传入，不放入 Codex 命令行或
+新增配置文件；输出中的 Token 会脱敏。外部 Codex 配置复制包含 Token，轮换后需更新。
+
 当前选择采用**策略约束**，而不是硬隔离：
 
 - **GUI prompt run（较严格）**：任务页启动的 Claude Code 子进程使用

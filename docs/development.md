@@ -51,6 +51,38 @@ sudo mkdir -p /run/sshd
 测试使用临时 host key、client key 和 authorized_keys，不会修改用户现有的
 `~/.ssh` 配置。
 
+### Codex CLI（桌面 Agent 任务与外部接入）
+
+本机工具：在新建任务选择“本机工作区 + SSH”，选择或输入已有目录后授权启动。
+CLI 的工作目录为该目录的 canonical 路径；远程模式仍使用应用数据目录。提交接口
+接受可选 executionMode（remote_only/native_workspace）和 workingDirectory，
+省略模式时保持 remote_only。任务响应及事件返回 executionMode、workingDirectory。
+本机工具不经过 GUI 审批；Claude 按允许工具列表授权，Codex 使用 workspace-write
+沙箱和 never 审批策略。工作区外的文件读取仍可能被允许，写入受 Codex 沙箱约束。
+Linux 停止任务会杀死整个 CLI 进程组，以清理原生 shell 子进程。
+若 Codex 本机执行返回 `bwrap: ... Operation not permitted`，表示当前 Linux 环境
+无法创建所需沙箱。需在支持 Codex 沙箱的环境中运行；应用不会自动切换为无沙箱。
+需要直接执行时，可显式选择 Codex“本机完全访问 + SSH”，提交接口模式值为
+`native_full_access`，仍需 workingDirectory。该模式使用 `danger-full-access`，
+保留 `approval_policy="never"`；仅支持 Codex，默认模式保持 remote_only。
+
+新建任务时可选择 Claude Code 或 Codex，默认仍为 Claude Code。Codex 首个验收
+版本为 0.172.0，需要先安装并运行 `codex login`，或配置自己的 API 服务商。
+使用 `REMOTE_AGENT_CODEX_BIN=/absolute/path/to/codex` 可覆盖 PATH 查找。
+
+默认“仅 SSH”模式通过 `codex exec --json --ephemeral --skip-git-repo-check` 运行，工作目录为
+应用数据目录。保留现有 CODEX_HOME 以复用登录，只复制 config.toml 中顶层模型、
+model_provider、model_providers、推理和上下文设置；不继承 profile、用户 MCP、插件、
+hooks 或项目规则。模型与服务商设置应放在 config.toml 顶层。
+启用只读沙箱，关闭 shell、图片、本机浏览器、插件和其他非必要功能；远程操作仍通过
+remote_agent MCP 与现有审批流程执行，MCP 工具超时为 600 秒。
+桌面将该 MCP 服务的 `default_tools_approval_mode` 设为 `approve`，让调用到达
+Remote Core，由应用的 Confirm 审批处理；Codex 的 `auto` 模式仍可能拦截修改工具。
+
+Agent 页选择 Codex (TOML)，复制配置并合并到 `~/.codex/config.toml`，已有
+`mcp_servers.remote_agent` 时替换该节。配置含当前 Token，应按凭据保存；轮换 Token
+后重新复制。外部 Codex 的本地工具不受 Remote Agent 管理。
+
 ### Claude Code CLI（桌面 Agent 任务）
 
 任务页通过本地 Claude Code CLI 执行 prompt，需要先安装并登录：
@@ -339,17 +371,17 @@ HTTP 配置示例：
 产物：
 
 ```text
-target/release/bundle/deb/Remote Agent_0.1.0_amd64.deb
-target/release/bundle/appimage/Remote Agent_0.1.0_amd64.AppImage
+target/release/bundle/deb/Remote Agent_0.2.0_amd64.deb
+target/release/bundle/appimage/Remote Agent_0.2.0_amd64.AppImage
 target/release/bundle/SHA256SUMS
 ```
 
 安装与运行：
 
 ```bash
-sudo apt install "./target/release/bundle/deb/Remote Agent_0.1.0_amd64.deb"
-chmod +x "./target/release/bundle/appimage/Remote Agent_0.1.0_amd64.AppImage"
-"./target/release/bundle/appimage/Remote Agent_0.1.0_amd64.AppImage"
+sudo apt install "./target/release/bundle/deb/Remote Agent_0.2.0_amd64.deb"
+chmod +x "./target/release/bundle/appimage/Remote Agent_0.2.0_amd64.AppImage"
+"./target/release/bundle/appimage/Remote Agent_0.2.0_amd64.AppImage"
 ```
 
 Ubuntu 24.04 若 AppImage 因 FUSE 无法运行，可安装 `libfuse2t64`，或使用
@@ -358,8 +390,8 @@ Ubuntu 24.04 若 AppImage 因 FUSE 无法运行，可安装 `libfuse2t64`，或�
 自动发布只需推送 `v*` Tag：
 
 ```bash
-git tag -a v0.2.0 -m "Remote Agent v0.2.0"
-git push origin v0.2.0
+git tag -a v0.2 -m "Remote Agent v0.2"
+git push origin v0.2
 ```
 
 CI 会构建产物，并在 `release` job 中创建或更新 GitHub Release。Release 资源名

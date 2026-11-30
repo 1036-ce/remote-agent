@@ -9,7 +9,7 @@ mod task_recovery;
 mod terminal;
 mod token;
 
-use agent_runs::AgentRunView;
+use agent_runs::{AgentProvider, AgentRunView, ExecutionMode};
 use approval::{ApprovalRecord, PendingApproval};
 use hosts_state::HostsSnapshot;
 use remote_common::HostId;
@@ -113,6 +113,9 @@ async fn disconnect_host(id: String, state: State<'_, CoreState>) -> Result<Host
 #[tauri::command]
 async fn submit_agent_prompt(
     prompt: String,
+    provider: Option<AgentProvider>,
+    execution_mode: Option<ExecutionMode>,
+    working_directory: Option<String>,
     state: State<'_, CoreState>,
 ) -> Result<AgentRunView, String> {
     let status = state.mcp.lock().await.status();
@@ -122,7 +125,17 @@ async fn submit_agent_prompt(
     let token = status
         .token
         .ok_or_else(|| "MCP token is unavailable".to_owned())?;
-    state.agents.submit(prompt, endpoint, token).await
+    state
+        .agents
+        .submit(
+            prompt,
+            provider.unwrap_or_default(),
+            execution_mode.unwrap_or_default(),
+            working_directory,
+            endpoint,
+            token,
+        )
+        .await
 }
 
 #[tauri::command]

@@ -345,8 +345,8 @@ stdio `remote-mcp` 默认使用独立任务数据库；如果手动让两个 Tas
 Tauri bundle 只生成 Linux 目标：
 
 ```text
-target/release/bundle/deb/Remote Agent_0.1.0_amd64.deb
-target/release/bundle/appimage/Remote Agent_0.1.0_amd64.AppImage
+target/release/bundle/deb/Remote Agent_0.2.0_amd64.deb
+target/release/bundle/appimage/Remote Agent_0.2.0_amd64.AppImage
 ```
 
 Release 二进制已做启动烟测：固定端口 HTTP MCP 正常启动且无 Token 返回 401。

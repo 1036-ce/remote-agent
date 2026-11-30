@@ -63,8 +63,16 @@ export type McpStatus = {
 };
 
 export type AgentRunStatus = "running" | "completed" | "failed" | "cancelled";
+export type AgentProvider = "claude" | "codex";
+export type ExecutionMode = "remote_only" | "native_workspace" | "native_full_access";
+
+export const agentLabel = (provider: AgentProvider) =>
+  provider === "codex" ? "Codex" : "Claude Code";
 
 export type AgentRun = {
+  executionMode: ExecutionMode;
+  workingDirectory: string;
+  provider: AgentProvider;
   id: string;
   prompt: string;
   status: AgentRunStatus;

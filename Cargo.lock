@@ -2609,7 +2609,7 @@ checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
 
 [[package]]
 name = "mcp-adapter"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "axum",
@@ -3220,7 +3220,7 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "permission"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "remote-common",
@@ -3612,10 +3612,11 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "remote-agent-desktop"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "mcp-adapter",
+ "nix",
  "remote-common",
  "remote-core",
  "serde",
@@ -3630,6 +3631,7 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tokio-util",
+ "toml",
  "tracing",
  "tracing-subscriber",
  "uuid",
@@ -3637,7 +3639,7 @@ dependencies = [
 
 [[package]]
 name = "remote-common"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3646,7 +3648,7 @@ dependencies = [
 
 [[package]]
 name = "remote-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "permission",
  "remote-common",
@@ -3664,7 +3666,7 @@ dependencies = [
 
 [[package]]
 name = "remote-mcp"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -3682,7 +3684,7 @@ dependencies = [
 
 [[package]]
 name = "remote-tools"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "permission",
@@ -4677,7 +4679,7 @@ dependencies = [
 
 [[package]]
 name = "ssh-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "remote-common",
  "russh",
@@ -4745,7 +4747,7 @@ checksum = "ff7589a1859b09232522bb9edf076ca7fcf14ded96685d3fa629db73023ffbb7"
 
 [[package]]
 name = "storage"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "remote-common",
@@ -4932,7 +4934,7 @@ checksum = "adb6935a6f5c20170eeceb1a3835a49e12e19d792f6dd344ccc76a985ca5a6ca"
 
 [[package]]
 name = "task-manager"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "remote-common",
